@@ -1,6 +1,8 @@
 # LLM-based Resume ATS Checker
 
-![Resume ATS Checker](images/Resume%20Parser%20LLM.png)
+| Light Mode | Dark Mode |
+|---|---|
+| ![Light Mode](images/Resume%20ATS%20Checker%20-%20Light%20Mode.png) | ![Dark Mode](images/Resume%20ATS%20Checker%20-%20Dark%20Mode.png) |
 
 An AI-powered Resume ATS (Applicant Tracking System) checker built with a **FastAPI Python backend** and a **Next.js frontend**, using the [Groq API](https://console.groq.com) for LLM analysis.
 
