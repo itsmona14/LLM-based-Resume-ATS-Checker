@@ -1,5 +1,7 @@
 # LLM-based Resume ATS Checker
 
+![Resume ATS Checker](images/Resume%20Parser%20LLM.png)
+
 An AI-powered Resume ATS (Applicant Tracking System) checker built with a **FastAPI Python backend** and a **Next.js frontend**, using the [Groq API](https://console.groq.com) for LLM analysis.
 
 ## Features
