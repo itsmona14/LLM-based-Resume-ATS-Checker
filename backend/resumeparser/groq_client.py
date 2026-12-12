@@ -233,12 +233,14 @@ async def rewrite_resume_latex(resume_text: str, job_description: str, api_key: 
 
 Rewrite the resume in LaTeX format, optimized for the job description.
 
-RULES:
-1. Keep all facts 100% accurate — do not invent experience, skills, or achievements
-2. Rewrite bullet points to naturally include relevant keywords from the JD
-3. Quantify achievements with approximate ranges where exact figures aren't given (e.g. "improved performance by ~30%%")
-4. Use the exact LaTeX template structure below
-5. Return ONLY valid LaTeX code — no explanation, no markdown, just LaTeX starting with \\documentclass
+STRICT ANTI-HALLUCINATION RULES — these override everything else:
+1. ONLY include information explicitly present in the resume text below. Do NOT invent, infer, or add any experience, skills, projects, certificates, or achievements.
+2. If the resume has no Projects section → omit the Projects section entirely.
+3. If the resume has no Certifications section → omit the Certifications section entirely.
+4. Never add a project or certificate that is not word-for-word in the resume.
+5. Rewrite bullet points to naturally include JD keywords — but only by rephrasing what already exists, never by adding new facts.
+6. You may quantify existing achievements using approximate ranges ONLY if numbers are already implied (e.g. "reduced load time" → "reduced load time by ~40%%"). Never invent metrics from scratch.
+7. Return ONLY valid LaTeX code starting with \\documentclass — no explanation, no markdown.
 
 LATEX TEMPLATE TO USE:
 \\documentclass[11pt,a4paper]{{article}}
@@ -256,41 +258,52 @@ LATEX TEMPLATE TO USE:
 \\begin{{document}}
 % ---- HEADER ----
 \\begin{{center}}
-  {{\\LARGE\\bfseries <Full Name>}} \\\\[4pt]
-  <email> $\\bullet$ <phone> $\\bullet$ <location> $\\bullet$ \\href{{<linkedin>}}{{LinkedIn}}
+  {{\\LARGE\\bfseries <Full Name from resume>}} \\\\[4pt]
+  <email> $\\bullet$ <phone> $\\bullet$ <location> $\\bullet$ \\href{{<linkedin url>}}{{LinkedIn}}
 \\end{{center}}
 
-% ---- SUMMARY ----
+% ---- SUMMARY (only if present in resume) ----
 \\section{{Summary}}
-<2–3 sentence professional summary with JD keywords>
+<rewritten 2–3 sentence summary using JD keywords — based strictly on resume content>
 
 % ---- EXPERIENCE ----
 \\section{{Experience}}
 \\textbf{{<Job Title>}} \\hfill <Start>--<End> \\\\
 \\textit{{<Company, Location>}}
 \\begin{{itemize}}
-  \\item <rewritten bullet with JD keywords>
+  \\item <rewritten bullet — JD keywords added, no new facts>
 \\end{{itemize}}
+
+% ---- PROJECTS (include ONLY if resume contains projects) ----
+\\section{{Projects}}
+\\textbf{{<Project Name from resume>}} $\\mid$ \\textit{{<tech stack from resume>}} \\hfill <date if present> \\\\
+\\begin{{itemize}}
+  \\item <rewritten bullet — JD keywords added, no new facts>
+\\end{{itemize}}
+
+% ---- CERTIFICATIONS (include ONLY if resume contains certifications) ----
+\\section{{Certifications}}
+\\textbf{{<Certification Name from resume>}} $\\mid$ \\textit{{<Issuer from resume>}} \\hfill <Year if present>
 
 % ---- SKILLS ----
 \\section{{Skills}}
-\\textbf{{Languages:}} ... \\\\
-\\textbf{{Frameworks:}} ... \\\\
-\\textbf{{Tools:}} ...
+\\textbf{{Languages:}} <from resume only> \\\\
+\\textbf{{Frameworks:}} <from resume only> \\\\
+\\textbf{{Tools:}} <from resume only>
 
 % ---- EDUCATION ----
 \\section{{Education}}
-\\textbf{{<Degree>}} \\hfill <Year> \\\\
-\\textit{{<University, Location>}}
+\\textbf{{<Degree from resume>}} \\hfill <Year> \\\\
+\\textit{{<University, Location from resume>}}
 
 \\end{{document}}
 
-RESUME:
+RESUME (source of truth — use ONLY what is here):
 ---
 {_truncate(resume_text, MAX_RESUME_CHARS)}
 ---
 
-JOB DESCRIPTION:
+JOB DESCRIPTION (use keywords to rephrase, not to invent):
 ---
 {_truncate(job_description, MAX_JD_CHARS)}
 ---"""
@@ -302,7 +315,7 @@ JOB DESCRIPTION:
             json={
                 "model": model,
                 "messages": [
-                    {"role": "system", "content": "You are a LaTeX resume writer. Return only valid LaTeX code."},
+                    {"role": "system", "content": "You are a LaTeX resume writer. Return only valid LaTeX code. NEVER invent facts, projects, or certifications not present in the provided resume text."},
                     {"role": "user", "content": prompt},
                 ],
                 "temperature": 0.3,
