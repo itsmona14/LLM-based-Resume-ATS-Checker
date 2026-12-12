@@ -1,17 +1,20 @@
 [project]
-name = "LLM based Resume ATS Checker"
+name = "resume-ats-checker"
 version = "0.1.0"
-description = "Add your description here"
+description = "LLM-based Resume ATS Checker — FastAPI backend + Next.js frontend"
 readme = "README.md"
 authors = [
     { name = "Monashree K", email = "kmona200181@gmail.com" }
 ]
-requires-python = ">=3.14"
-dependencies = []
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "python-multipart>=0.0.12",
+    "httpx>=0.28.0",
+    "pypdf>=5.1.0",
+    "python-docx>=1.1.2",
+]
 
-[project.scripts]
-resumeparser = "resumeparser:main"
-
-[build-system]
-requires = ["uv_build>=0.13.10,<0.14.0"]
-build-backend = "uv_build"
+[tool.uv]
+package = false

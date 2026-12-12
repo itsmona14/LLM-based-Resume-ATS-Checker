@@ -135,7 +135,8 @@ export default function LeftPanel({ onConnect, onDisconnect, onModelChange, onRe
     setStatus("loading");
     setErrorMsg("");
     try {
-      const res  = await fetch("/api/validate-groq", {
+      const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8000";
+      const res  = await fetch(`${backendUrl}/validate-groq`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ apiKey: apiKey.trim() }),
@@ -148,7 +149,7 @@ export default function LeftPanel({ onConnect, onDisconnect, onModelChange, onRe
         setStatus("success");
         onConnect?.(apiKey.trim(), firstModel);
       } else {
-        setErrorMsg(data.error ?? "Invalid API key. Please check and try again.");
+        setErrorMsg(data.error ?? data.detail ?? "Invalid API key. Please check and try again.");
         setStatus("error");
       }
     } catch {

@@ -187,13 +187,14 @@ export default function RightPanel({ isReady, apiKey, selectedModel, resumeFile 
       form.append("apiKey", apiKey);
       form.append("model", selectedModel);
 
-      const res  = await fetch("/api/ats-check", { method: "POST", body: form });
+      const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8000";
+      const res  = await fetch(`${backendUrl}/ats-check`, { method: "POST", body: form });
       const data = await res.json();
 
       if (res.ok && data.success) {
         setResults(data.results);
       } else {
-        setCheckError(data.error ?? "ATS check failed. Please try again.");
+        setCheckError(data.error ?? data.detail ?? "ATS check failed. Please try again.");
       }
     } catch {
       setCheckError("Network error. Please try again.");
