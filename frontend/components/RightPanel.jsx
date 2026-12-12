@@ -286,7 +286,12 @@ function CompareTable({ results, labels }) {
   const filled = results.filter(Boolean);
   if (filled.length === 0) return null;
 
-  const best = results.reduce((bi, r, i) => r && clamp(r.score) > clamp(results[bi]?.score ?? 0) ? i : bi, 0);
+  const scores = results.map(r => r ? clamp(r.score) : -1);
+  const maxScore = Math.max(...scores);
+  const bestIdx = scores.indexOf(maxScore);
+  // Only mark "Best" if it's at least 5 points clear of all others
+  const isClear = scores.every((s, i) => i === bestIdx || s < 0 || maxScore - s >= 5);
+  const best = isClear ? bestIdx : -1;
 
   return (
     <div className="animate-fade-slide-in space-y-4">
@@ -297,9 +302,9 @@ function CompareTable({ results, labels }) {
               <th className="text-left px-4 py-3 text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider">Metric</th>
               {results.map((r, i) => (
                 <th key={i} className="px-4 py-3 text-center">
-                  <span className={`inline-flex items-center gap-1 font-semibold ${i === best ? "text-indigo-600 dark:text-indigo-400" : "text-slate-600 dark:text-slate-300"}`}>
+                  <span className={`inline-flex items-center gap-1 font-semibold ${best !== -1 && i === best ? "text-indigo-600 dark:text-indigo-400" : "text-slate-600 dark:text-slate-300"}`}>
                     {labels[i]}
-                    {i === best && r && <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-300">Best</span>}
+                    {best !== -1 && i === best && r && <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-300">Best</span>}
                   </span>
                 </th>
               ))}

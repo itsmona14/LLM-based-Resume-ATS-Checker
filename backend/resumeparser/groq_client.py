@@ -156,7 +156,7 @@ async def run_ats_check(resume_text: str, job_description: str, api_key: str, mo
                     {"role": "system", "content": "You are an ATS analysis engine. Always respond with raw JSON only — no markdown, no code fences."},
                     {"role": "user", "content": prompt},
                 ],
-                "temperature": 0.1,
+                "temperature": 0,
                 "max_tokens": 1500,
             },
         )
