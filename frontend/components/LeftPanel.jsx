@@ -142,6 +142,14 @@ export default function LeftPanel({ onConnect, onDisconnect, onModelChange, onRe
         body: JSON.stringify({ apiKey: apiKey.trim() }),
       });
       const data = await res.json();
+
+      function extractMsg(d) {
+        if (d.error) return d.error;
+        if (typeof d.detail === "string") return d.detail;
+        if (Array.isArray(d.detail)) return d.detail.map(e => e.msg).join(", ");
+        return "Invalid API key. Please check and try again.";
+      }
+
       if (res.ok && data.success) {
         const firstModel = data.models[0]?.id ?? "";
         setModels(data.models);
@@ -149,7 +157,7 @@ export default function LeftPanel({ onConnect, onDisconnect, onModelChange, onRe
         setStatus("success");
         onConnect?.(apiKey.trim(), firstModel);
       } else {
-        setErrorMsg(data.error ?? data.detail ?? "Invalid API key. Please check and try again.");
+        setErrorMsg(extractMsg(data));
         setStatus("error");
       }
     } catch {
